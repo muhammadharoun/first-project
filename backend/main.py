@@ -2,7 +2,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 from config import get_settings
-from routers import auth, account, orders
+from routers import auth, account, orders, drivers
 
 settings = get_settings()
 
@@ -25,6 +25,7 @@ app.add_middleware(
 app.include_router(auth.router, prefix=settings.API_V1_PREFIX)
 app.include_router(account.router, prefix=settings.API_V1_PREFIX)
 app.include_router(orders.router, prefix=settings.API_V1_PREFIX)
+app.include_router(drivers.router, prefix=settings.API_V1_PREFIX)
 
 # Mount static files for frontend
 # app.mount("/", StaticFiles(directory="../frontend", html=True), name="frontend")

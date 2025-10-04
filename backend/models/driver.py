@@ -15,7 +15,7 @@ class Driver(Base):
     created_at = Column(DateTime(timezone=True), server_default=func.now())
 
     # Relationships
-    orders = relationship("Order", back_populates="driver")
+    # orders = relationship("Order", back_populates="driver")  # Will be added when Order references Driver
     locations = relationship("DriverLocation", back_populates="driver", cascade="all, delete-orphan")
 
 
