@@ -1,0 +1,893 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Customer Support Chat - Feature 5</title>
+    <link rel="stylesheet" href="css/styles.css">
+    <style>
+        .chat-container {
+            max-width: 800px;
+            margin: 20px auto;
+            display: flex;
+            flex-direction: column;
+            height: 600px;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .chat-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .chat-status {
+            font-size: 12px;
+            opacity: 0.9;
+        }
+
+        .status-indicator {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            margin-right: 5px;
+        }
+
+        .status-indicator.online {
+            background: #4ade80;
+        }
+
+        .status-indicator.offline {
+            background: #ef4444;
+        }
+
+        .messages-container {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+            background: #f8f9fa;
+        }
+
+        .message {
+            margin-bottom: 15px;
+            display: flex;
+            animation: slideIn 0.3s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .message.sent {
+            justify-content: flex-end;
+        }
+
+        .message.received {
+            justify-content: flex-start;
+        }
+
+        .message-bubble {
+            max-width: 70%;
+            padding: 12px 16px;
+            border-radius: 18px;
+            position: relative;
+        }
+
+        .message.sent .message-bubble {
+            background: #667eea;
+            color: white;
+            border-bottom-right-radius: 4px;
+        }
+
+        .message.received .message-bubble {
+            background: white;
+            color: #333;
+            border-bottom-left-radius: 4px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .message.system {
+            justify-content: center;
+        }
+
+        .message.system .message-bubble {
+            background: #e9ecef;
+            color: #666;
+            font-size: 12px;
+            font-style: italic;
+            border-radius: 12px;
+        }
+
+        .message-info {
+            font-size: 10px;
+            margin-top: 4px;
+            opacity: 0.7;
+        }
+
+        .message.sent .message-info {
+            text-align: right;
+        }
+
+        .message-status {
+            margin-left: 5px;
+        }
+
+        .typing-indicator {
+            display: none;
+            padding: 12px 16px;
+            background: white;
+            border-radius: 18px;
+            border-bottom-left-radius: 4px;
+            max-width: 70px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .typing-indicator.show {
+            display: block;
+        }
+
+        .typing-dots {
+            display: flex;
+            gap: 4px;
+        }
+
+        .typing-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #667eea;
+            animation: typing 1.4s infinite;
+        }
+
+        .typing-dot:nth-child(2) {
+            animation-delay: 0.2s;
+        }
+
+        .typing-dot:nth-child(3) {
+            animation-delay: 0.4s;
+        }
+
+        @keyframes typing {
+            0%, 60%, 100% {
+                transform: translateY(0);
+                opacity: 0.7;
+            }
+            30% {
+                transform: translateY(-10px);
+                opacity: 1;
+            }
+        }
+
+        .chat-input-container {
+            padding: 15px;
+            background: white;
+            border-top: 1px solid #e1e8ed;
+            display: flex;
+            gap: 10px;
+        }
+
+        .chat-input {
+            flex: 1;
+            padding: 12px;
+            border: 2px solid #e1e8ed;
+            border-radius: 24px;
+            font-family: inherit;
+            font-size: 14px;
+        }
+
+        .chat-input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .send-btn {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 24px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: background 0.3s;
+        }
+
+        .send-btn:hover {
+            background: #5568d3;
+        }
+
+        .send-btn:disabled {
+            background: #cbd5e0;
+            cursor: not-allowed;
+        }
+
+        .chat-rooms-list {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .chat-room-item {
+            padding: 15px;
+            border: 2px solid #e1e8ed;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .chat-room-item:hover {
+            border-color: #667eea;
+            background: #f8f9fa;
+        }
+
+        .chat-room-item.active {
+            border-color: #667eea;
+            background: #ede9fe;
+        }
+
+        .new-chat-btn {
+            width: 100%;
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header" style="display: flex; justify-content: space-between; align-items: center;">
+            <div>
+                <h1>💬 Customer Support Chat - Feature 5</h1>
+                <p>Real-time WebSocket Chat with Typing Indicators & Read Receipts</p>
+            </div>
+            <button onclick="handleLogout()" class="logout-btn">Logout</button>
+        </div>
+
+        <!-- Auth Section -->
+        <div id="authSection" class="auth-container">
+            <div id="messageContainer"></div>
+            <div id="loginForm">
+                <h2 style="margin-bottom: 30px; color: #333;">Login to Chat</h2>
+                <form onsubmit="handleLogin(event)">
+                    <div class="form-group">
+                        <label for="loginEmail">Email</label>
+                        <input type="email" id="loginEmail" required placeholder="Enter your email" value="testcustomer@example.com">
+                    </div>
+                    <div class="form-group">
+                        <label for="loginPassword">Password</label>
+                        <input type="password" id="loginPassword" required placeholder="Enter your password" value="password123">
+                    </div>
+                    <p style="margin-top: 10px; font-size: 14px; color: #666;">
+                        Or use any registered account from the main app
+                    </p>
+                    <button type="submit" class="btn">Login to Chat</button>
+                </form>
+                <div style="margin-top: 20px; padding: 15px; background: #d4edda; border-radius: 8px; border: 2px solid #28a745;">
+                    <strong>✅ Two-Person Chat Test:</strong><br>
+                    <strong>Window 1 (Customer):</strong><br>
+                    • Login with account above<br>
+                    • Click "+ Start New Chat"<br>
+                    • Send a message<br><br>
+                    <strong>Window 2 (Agent - Incognito):</strong><br>
+                    • Register: <a href="/index.html" target="_blank">Main App</a> → agent@support.com / password123<br>
+                    • Login here with agent@support.com<br>
+                    • You'll see customer's chat with "Assign to Me" button<br>
+                    • Click "Assign to Me" → Chat opens automatically<br>
+                    • Type response → Real-time chat! 🎉
+                </div>
+            </div>
+        </div>
+
+        <!-- Chat Section -->
+        <div id="chatSection" class="hidden">
+            <button onclick="createNewChat()" class="btn new-chat-btn">+ Start New Chat</button>
+
+            <div class="chat-rooms-list" id="chatRoomsList">
+                <h3>Your Chats</h3>
+                <div id="roomsContainer">
+                    <p style="color: #666; text-align: center; padding: 20px;">No chats yet. Start a new conversation!</p>
+                </div>
+            </div>
+
+            <div class="chat-container" id="chatContainer" style="display: none;">
+                <div class="chat-header">
+                    <div>
+                        <h3 id="chatTitle">Support Chat</h3>
+                        <div class="chat-status">
+                            <span class="status-indicator" id="statusIndicator"></span>
+                            <span id="statusText">Connecting...</span>
+                        </div>
+                    </div>
+                    <button onclick="closeChat()" class="btn btn-secondary" style="background: rgba(255,255,255,0.2);">Close Chat</button>
+                </div>
+
+                <div class="messages-container" id="messagesContainer">
+                    <!-- Messages will appear here -->
+                </div>
+
+                <div class="typing-indicator" id="typingIndicator">
+                    <div class="typing-dots">
+                        <div class="typing-dot"></div>
+                        <div class="typing-dot"></div>
+                        <div class="typing-dot"></div>
+                    </div>
+                </div>
+
+                <div class="chat-input-container">
+                    <input
+                        type="text"
+                        class="chat-input"
+                        id="messageInput"
+                        placeholder="Type a message..."
+                        onkeypress="handleKeyPress(event)"
+                        oninput="handleTyping()"
+                    >
+                    <button onclick="sendMessage()" class="send-btn" id="sendBtn">Send</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = 'http://localhost:8000/api/v1';
+        const WS_BASE = 'ws://localhost:8000/api/v1';
+        let token = localStorage.getItem('token');
+        let ws = null;
+        let currentChatRoom = null;
+        let typingTimeout = null;
+        let isTyping = false;
+
+        // Check if logged in
+        if (token) {
+            showChatSection();
+            connectWebSocket();
+            loadChatRooms();
+        }
+
+        async function handleLogin(event) {
+            event.preventDefault();
+            const email = document.getElementById('loginEmail').value;
+            const password = document.getElementById('loginPassword').value;
+
+            try {
+                const response = await fetch(`${API_BASE}/auth/login`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email, password })
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    token = data.access_token;
+                    localStorage.setItem('token', token);
+                    localStorage.setItem('user', JSON.stringify(data.user));
+                    showMessage('Login successful!', 'success');
+
+                    setTimeout(() => {
+                        showChatSection();
+                        connectWebSocket();
+                        loadChatRooms();
+                    }, 500);
+                } else {
+                    showMessage(data.detail || 'Login failed', 'error');
+                }
+            } catch (error) {
+                showMessage('Error: ' + error.message, 'error');
+            }
+        }
+
+        function showChatSection() {
+            document.getElementById('authSection').classList.add('hidden');
+            document.getElementById('chatSection').classList.remove('hidden');
+        }
+
+        function handleLogout() {
+            if (ws) ws.close();
+            localStorage.removeItem('token');
+            localStorage.removeItem('user');
+            location.reload();
+        }
+
+        function connectWebSocket() {
+            updateStatus('connecting');
+
+            ws = new WebSocket(`${WS_BASE}/chat/ws?token=${token}`);
+
+            ws.onopen = () => {
+                console.log('WebSocket connected');
+                updateStatus('online');
+            };
+
+            ws.onmessage = (event) => {
+                const message = JSON.parse(event.data);
+                console.log('Received:', message);
+                handleWebSocketMessage(message);
+            };
+
+            ws.onerror = (error) => {
+                console.error('WebSocket error:', error);
+                updateStatus('offline');
+            };
+
+            ws.onclose = () => {
+                console.log('WebSocket closed');
+                updateStatus('offline');
+
+                // Reconnect after 3 seconds
+                setTimeout(() => {
+                    if (token) connectWebSocket();
+                }, 3000);
+            };
+        }
+
+        function handleWebSocketMessage(message) {
+            const { type, data } = message;
+            console.log(`[CHAT] Received WS message:`, type, data);
+
+            switch (type) {
+                case 'connected':
+                    console.log('[CHAT] Chat server connected:', data);
+                    break;
+
+                case 'subscribed':
+                    console.log(`[CHAT] Successfully subscribed to room ${data.chat_room_id}`);
+                    break;
+
+                case 'message_received':
+                    console.log(`[CHAT] Message received in room ${data.chat_room_id}:`, data.message);
+
+                    // Check if this is our own message (already displayed when sent)
+                    const user = JSON.parse(localStorage.getItem('user'));
+                    console.log(`[CHAT] Message sender_id=${data.sender_id}, current_user_id=${user.id}`);
+
+                    if (data.sender_id === user.id) {
+                        console.log('[CHAT] This is our own message, skipping display (already shown as sent)');
+                        // Just update the status of the existing message
+                        // (Don't add it again)
+                        break;
+                    }
+
+                    // This is from another user - display it
+                    console.log('[CHAT] This is from another user, displaying as received');
+                    addMessageToUI(data, 'received');
+                    playNotificationSound();
+
+                    // Send read receipt if chat is open
+                    if (currentChatRoom && data.chat_room_id === currentChatRoom.id) {
+                        sendReadReceipt(data.message_id, data.chat_room_id);
+                    }
+                    break;
+
+                case 'typing_indicator':
+                    if (currentChatRoom && data.chat_room_id === currentChatRoom.id) {
+                        showTypingIndicator(data.is_typing, data.user_name);
+                    }
+                    break;
+
+                case 'message_read':
+                    updateMessageStatus(data.message_id, 'read');
+                    break;
+
+                case 'chat_assigned':
+                    console.log(`[CHAT] Chat assigned:`, data);
+                    if (currentChatRoom && data.chat_room_id === currentChatRoom.id) {
+                        addSystemMessage(`Agent ${data.agent_name} joined the chat`);
+                    }
+                    // Reload rooms to update status
+                    loadChatRooms();
+                    break;
+
+                case 'chat_closed':
+                    if (currentChatRoom && data.chat_room_id === currentChatRoom.id) {
+                        addSystemMessage('Chat has been closed');
+                    }
+                    break;
+
+                case 'new_chat_waiting':
+                    console.log('[CHAT] New chat waiting, reloading rooms');
+                    // Reload chat rooms list
+                    loadChatRooms();
+                    break;
+            }
+        }
+
+        async function createNewChat() {
+            try {
+                const response = await fetch(`${API_BASE}/chat/rooms`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: JSON.stringify({
+                        initial_message: 'Hi, I need help with my order'
+                    })
+                });
+
+                const chatRoom = await response.json();
+
+                if (response.ok) {
+                    await loadChatRooms();
+                    openChatRoom(chatRoom);
+                } else {
+                    showMessage('Failed to create chat', 'error');
+                }
+            } catch (error) {
+                showMessage('Error: ' + error.message, 'error');
+            }
+        }
+
+        async function loadChatRooms() {
+            try {
+                const response = await fetch(`${API_BASE}/chat/rooms`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+
+                const rooms = await response.json();
+
+                // Also load waiting chats (for agents to see)
+                const waitingResponse = await fetch(`${API_BASE}/chat/rooms`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+
+                const waitingRooms = await waitingResponse.json();
+
+                // Combine and deduplicate
+                const allRooms = [...rooms];
+                displayChatRooms(allRooms);
+            } catch (error) {
+                console.error('Error loading chat rooms:', error);
+            }
+        }
+
+        function displayChatRooms(rooms) {
+            const container = document.getElementById('roomsContainer');
+            const user = JSON.parse(localStorage.getItem('user'));
+
+            if (rooms.length === 0) {
+                container.innerHTML = '<p style="color: #666; text-align: center; padding: 20px;">No chats yet. Start a new conversation!</p>';
+                return;
+            }
+
+            container.innerHTML = rooms.map(room => {
+                const canAssign = !room.agent_id && room.customer_id !== user.id && room.status === 'waiting';
+                const assignBtn = canAssign ? `<button onclick='assignChat(${room.id}); event.stopPropagation();' class='btn btn-secondary' style='padding: 5px 10px; font-size: 12px; margin-top: 5px;'>Assign to Me</button>` : '';
+
+                return `
+                    <div class="chat-room-item ${currentChatRoom && currentChatRoom.id === room.id ? 'active' : ''}"
+                         onclick='openChatRoomById(${room.id})'>
+                        <strong>Chat #${room.id}</strong>
+                        <span style="float: right; font-size: 12px; color: #666;">${room.status}</span>
+                        <div style="font-size: 12px; color: #666; margin-top: 5px;">
+                            ${room.customer_id === user.id ? 'Your chat' : 'Customer chat'}
+                            ${room.agent_id ? ' - Agent assigned' : ' - Waiting for agent'}
+                        </div>
+                        ${assignBtn}
+                    </div>
+                `;
+            }).join('');
+        }
+
+        async function assignChat(chatRoomId) {
+            try {
+                const response = await fetch(`${API_BASE}/chat/rooms/${chatRoomId}/assign`, {
+                    method: 'POST',
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    showMessage('Chat assigned to you!', 'success');
+                    await loadChatRooms();
+                    openChatRoomById(chatRoomId);
+                } else {
+                    showMessage(data.detail || 'Failed to assign chat', 'error');
+                }
+            } catch (error) {
+                showMessage('Error: ' + error.message, 'error');
+            }
+        }
+
+        async function openChatRoomById(chatRoomId) {
+            try {
+                const response = await fetch(`${API_BASE}/chat/rooms`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+
+                const rooms = await response.json();
+                const room = rooms.find(r => r.id === chatRoomId);
+
+                if (room) {
+                    openChatRoom(room);
+                }
+            } catch (error) {
+                console.error('Error:', error);
+            }
+        }
+
+        async function openChatRoom(room) {
+            currentChatRoom = room;
+            document.getElementById('chatContainer').style.display = 'flex';
+            document.getElementById('chatTitle').textContent = `Chat #${room.id}`;
+
+            // Subscribe to chat room
+            console.log(`[CHAT] Subscribing to chat room ${room.id}`);
+            if (ws && ws.readyState === WebSocket.OPEN) {
+                ws.send(JSON.stringify({
+                    type: 'subscribe',
+                    data: { chat_room_id: room.id }
+                }));
+                console.log(`[CHAT] Subscription message sent for room ${room.id}`);
+            } else {
+                console.error('[CHAT] WebSocket not ready, cannot subscribe');
+            }
+
+            // Load messages
+            await loadMessages(room.id);
+
+            // Update UI
+            displayChatRooms(await getChatRooms());
+        }
+
+        async function getChatRooms() {
+            const response = await fetch(`${API_BASE}/chat/rooms`, {
+                headers: { 'Authorization': `Bearer ${token}` }
+            });
+            return await response.json();
+        }
+
+        async function loadMessages(chatRoomId) {
+            try {
+                const response = await fetch(`${API_BASE}/chat/rooms/${chatRoomId}/messages`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+
+                const messages = await response.json();
+                const container = document.getElementById('messagesContainer');
+                container.innerHTML = '';
+
+                messages.forEach(msg => {
+                    const user = JSON.parse(localStorage.getItem('user'));
+                    const type = msg.sender_id === user.id ? 'sent' : 'received';
+
+                    console.log(`[CHAT] Loading message: sender_id=${msg.sender_id}, current_user_id=${user.id}, type=${type}, message="${msg.message}"`);
+
+                    if (msg.is_system_message) {
+                        addSystemMessage(msg.message);
+                    } else {
+                        addMessageToUI({
+                            message_id: msg.id,
+                            sender_name: type === 'sent' ? 'You' : 'Agent',
+                            message: msg.message,
+                            created_at: msg.created_at,
+                            status: msg.status
+                        }, type);
+                    }
+                });
+
+                scrollToBottom();
+            } catch (error) {
+                console.error('Error loading messages:', error);
+            }
+        }
+
+        function sendMessage() {
+            const input = document.getElementById('messageInput');
+            const message = input.value.trim();
+
+            if (!message || !currentChatRoom) return;
+
+            console.log(`[CHAT] Sending message to room ${currentChatRoom.id}:`, message);
+            ws.send(JSON.stringify({
+                type: 'message',
+                data: {
+                    chat_room_id: currentChatRoom.id,
+                    message: message
+                }
+            }));
+
+            // Add to UI immediately
+            const user = JSON.parse(localStorage.getItem('user'));
+            addMessageToUI({
+                message_id: Date.now(),
+                sender_name: 'You',
+                message: message,
+                created_at: new Date().toISOString(),
+                status: 'sent'
+            }, 'sent');
+
+            input.value = '';
+            stopTyping();
+        }
+
+        function handleKeyPress(event) {
+            if (event.key === 'Enter') {
+                sendMessage();
+            }
+        }
+
+        function handleTyping() {
+            if (!currentChatRoom) return;
+
+            if (!isTyping) {
+                isTyping = true;
+                ws.send(JSON.stringify({
+                    type: 'typing_start',
+                    data: { chat_room_id: currentChatRoom.id }
+                }));
+            }
+
+            clearTimeout(typingTimeout);
+            typingTimeout = setTimeout(stopTyping, 2000);
+        }
+
+        function stopTyping() {
+            if (isTyping && currentChatRoom) {
+                isTyping = false;
+                ws.send(JSON.stringify({
+                    type: 'typing_stop',
+                    data: { chat_room_id: currentChatRoom.id }
+                }));
+            }
+        }
+
+        function sendReadReceipt(messageId, chatRoomId) {
+            ws.send(JSON.stringify({
+                type: 'read_receipt',
+                data: {
+                    message_id: messageId,
+                    chat_room_id: chatRoomId
+                }
+            }));
+        }
+
+        function addMessageToUI(data, type) {
+            const container = document.getElementById('messagesContainer');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${type}`;
+            messageDiv.dataset.messageId = data.message_id;
+
+            const statusIcon = type === 'sent' ? getStatusIcon(data.status || 'sent') : '';
+
+            messageDiv.innerHTML = `
+                <div class="message-bubble">
+                    <div>${data.message}</div>
+                    <div class="message-info">
+                        ${new Date(data.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                        <span class="message-status">${statusIcon}</span>
+                    </div>
+                </div>
+            `;
+
+            container.appendChild(messageDiv);
+            scrollToBottom();
+        }
+
+        function addSystemMessage(message) {
+            const container = document.getElementById('messagesContainer');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = 'message system';
+            messageDiv.innerHTML = `<div class="message-bubble">${message}</div>`;
+            container.appendChild(messageDiv);
+            scrollToBottom();
+        }
+
+        function getStatusIcon(status) {
+            switch (status) {
+                case 'sent': return '✓';
+                case 'delivered': return '✓✓';
+                case 'read': return '<span style="color: #4ade80;">✓✓</span>';
+                default: return '';
+            }
+        }
+
+        function updateMessageStatus(messageId, status) {
+            const messageEl = document.querySelector(`[data-message-id="${messageId}"]`);
+            if (messageEl) {
+                const statusSpan = messageEl.querySelector('.message-status');
+                if (statusSpan) {
+                    statusSpan.innerHTML = getStatusIcon(status);
+                }
+            }
+        }
+
+        function showTypingIndicator(isTyping, userName) {
+            const indicator = document.getElementById('typingIndicator');
+            if (isTyping) {
+                indicator.classList.add('show');
+                scrollToBottom();
+            } else {
+                indicator.classList.remove('show');
+            }
+        }
+
+        async function closeChat() {
+            if (!currentChatRoom) return;
+
+            try {
+                await fetch(`${API_BASE}/chat/rooms/${currentChatRoom.id}/close`, {
+                    method: 'POST',
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+
+                currentChatRoom = null;
+                document.getElementById('chatContainer').style.display = 'none';
+                loadChatRooms();
+            } catch (error) {
+                console.error('Error closing chat:', error);
+            }
+        }
+
+        function updateStatus(status) {
+            const indicator = document.getElementById('statusIndicator');
+            const text = document.getElementById('statusText');
+
+            if (status === 'online') {
+                indicator.className = 'status-indicator online';
+                text.textContent = 'Connected';
+            } else if (status === 'connecting') {
+                indicator.className = 'status-indicator offline';
+                text.textContent = 'Connecting...';
+            } else {
+                indicator.className = 'status-indicator offline';
+                text.textContent = 'Disconnected';
+            }
+        }
+
+        function scrollToBottom() {
+            const container = document.getElementById('messagesContainer');
+            container.scrollTop = container.scrollHeight;
+        }
+
+        function playNotificationSound() {
+            // Simple beep sound
+            const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+            const oscillator = audioContext.createOscillator();
+            const gainNode = audioContext.createGain();
+
+            oscillator.connect(gainNode);
+            gainNode.connect(audioContext.destination);
+
+            oscillator.frequency.value = 800;
+            oscillator.type = 'sine';
+
+            gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+            gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.3);
+
+            oscillator.start(audioContext.currentTime);
+            oscillator.stop(audioContext.currentTime + 0.3);
+        }
+
+        function showMessage(message, type) {
+            const container = document.getElementById('messageContainer');
+            const div = document.createElement('div');
+            div.style.padding = '15px';
+            div.style.marginBottom = '15px';
+            div.style.borderRadius = '8px';
+            div.style.backgroundColor = type === 'success' ? '#d4edda' : '#f8d7da';
+            div.style.color = type === 'success' ? '#155724' : '#721c24';
+            div.textContent = message;
+
+            container.innerHTML = '';
+            container.appendChild(div);
+
+            setTimeout(() => div.remove(), 5000);
+        }
+    </script>
+</body>
+</html>

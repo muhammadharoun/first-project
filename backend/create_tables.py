@@ -8,6 +8,8 @@ from models.user import User, PaymentMethod
 from models.restaurant import Restaurant, MenuItem, RestaurantStaff, OrderNotification
 from models.order import Order, OrderItem
 from models.driver import Driver, DriverLocation
+from models.upload import ImageUpload
+from models.chat import ChatMessage
 
 def create_all_tables():
     """Create all database tables"""
@@ -22,7 +24,7 @@ def create_all_tables():
     print("✅ All database tables created successfully!")
     print("\nTables created:")
     print("- users")
-    print("- payment_methods") 
+    print("- payment_methods")
     print("- restaurants")
     print("- menu_items")
     print("- restaurant_staff")
@@ -31,6 +33,8 @@ def create_all_tables():
     print("- order_items")
     print("- drivers")
     print("- driver_locations")
+    print("- image_uploads")
+    print("- chat_messages")
 
 if __name__ == "__main__":
     create_all_tables()

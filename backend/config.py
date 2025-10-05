@@ -33,6 +33,19 @@ class Settings(BaseSettings):
         "*"  # Allow all origins in development
     ]
 
+    # File Upload Settings
+    UPLOAD_DIR: str = "uploads"  # Base directory for uploaded files
+    MAX_FILE_SIZE: int = 10 * 1024 * 1024  # 10MB in bytes
+    ALLOWED_IMAGE_TYPES: list = ["image/jpeg", "image/png", "image/webp", "image/gif"]
+    UPLOAD_SESSION_EXPIRE_MINUTES: int = 60  # Upload session expires in 60 minutes
+
+    # Image Processing Settings
+    MAX_IMAGE_WIDTH: int = 1920
+    MAX_IMAGE_HEIGHT: int = 1080
+    THUMBNAIL_WIDTH: int = 300
+    THUMBNAIL_HEIGHT: int = 300
+    IMAGE_QUALITY: int = 85  # JPEG quality (0-100)
+
     class Config:
         env_file = ".env"
 

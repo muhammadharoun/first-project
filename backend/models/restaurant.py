@@ -30,11 +30,13 @@ class MenuItem(Base):
     name = Column(String, nullable=False)
     description = Column(String)
     price = Column(Float, nullable=False)
+    image_url = Column(String, nullable=True)  # URL to menu item image
     is_available = Column(Boolean, default=True)
     created_at = Column(DateTime(timezone=True), server_default=func.now())
 
     # Relationships
     restaurant = relationship("Restaurant", back_populates="menu_items")
+    uploads = relationship("ImageUpload", back_populates="menu_item", cascade="all, delete-orphan", lazy="select")
 
 
 class RestaurantStaff(Base):

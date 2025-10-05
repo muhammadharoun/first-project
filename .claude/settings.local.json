@@ -14,7 +14,11 @@
       "Bash(curl:*)",
       "Bash(docker logs:*)",
       "Bash(CUSTOMER_TOKEN=\"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIzIiwiZXhwIjoxNzU5NzM4NzAzfQ.18VyhxCdvPfoZLW6dwfhOx99FDeRr2xjHgoa-gNYc4I\")",
-      "Bash(echo:*)"
+      "Bash(echo:*)",
+      "Bash(netstat:*)",
+      "Bash(taskkill:*)",
+      "Bash(TASKKILL //F //PID 15520)",
+      "Bash(TASKKILL //F //PID 9776)"
     ],
     "deny": [],
     "ask": []
