@@ -12,7 +12,7 @@ from models.user import User
 from models.order import Order, OrderItem, OrderStatus
 from models.restaurant import Restaurant, MenuItem
 from schemas.order import OrderCreate, OrderResponse, OrderUpdate, OrderStatusEvent
-from redis_client import publish_order_update, subscribe_order_updates
+from redis_client import publish_order_update, subscribe_order_updates, publish_new_order_notification
 
 router = APIRouter(prefix="/orders", tags=["orders"])
 
@@ -68,11 +68,34 @@ async def create_order(
     db.commit()
     db.refresh(new_order)
 
-    # Publish initial order event
+    # Publish initial order event (for customer order tracking)
     await publish_order_update(
         new_order.id,
         OrderStatus.PENDING.value,
         "Order created successfully"
+    )
+
+    # Publish restaurant notification (Feature 4)
+    # Prepare items list for notification
+    items_for_notification = []
+    for item_data in order_items_data:
+        menu_item = db.query(MenuItem).filter(MenuItem.id == item_data["menu_item_id"]).first()
+        if menu_item:
+            items_for_notification.append({
+                "name": menu_item.name,
+                "quantity": item_data["quantity"],
+                "price": item_data["price"]
+            })
+
+    # Send notification to restaurant
+    await publish_new_order_notification(
+        restaurant_id=new_order.restaurant_id,
+        order_id=new_order.id,
+        customer_name=current_user.full_name or current_user.email,
+        total_amount=total_amount,
+        delivery_address=order_data.delivery_address,
+        items=items_for_notification,
+        urgency="normal"
     )
 
     return OrderResponse.model_validate(new_order)

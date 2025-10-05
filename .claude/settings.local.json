@@ -12,7 +12,9 @@
       "Bash(dir:*)",
       "Bash(findstr:*)",
       "Bash(curl:*)",
-      "Bash(docker logs:*)"
+      "Bash(docker logs:*)",
+      "Bash(CUSTOMER_TOKEN=\"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIzIiwiZXhwIjoxNzU5NzM4NzAzfQ.18VyhxCdvPfoZLW6dwfhOx99FDeRr2xjHgoa-gNYc4I\")",
+      "Bash(echo:*)"
     ],
     "deny": [],
     "ask": []

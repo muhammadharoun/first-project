@@ -2,7 +2,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 from config import get_settings
-from routers import auth, account, orders, drivers
+from routers import auth, account, orders, drivers, restaurants
 
 settings = get_settings()
 
@@ -26,6 +26,7 @@ app.include_router(auth.router, prefix=settings.API_V1_PREFIX)
 app.include_router(account.router, prefix=settings.API_V1_PREFIX)
 app.include_router(orders.router, prefix=settings.API_V1_PREFIX)
 app.include_router(drivers.router, prefix=settings.API_V1_PREFIX)
+app.include_router(restaurants.router, prefix=settings.API_V1_PREFIX)
 
 # Mount static files for frontend
 # app.mount("/", StaticFiles(directory="../frontend", html=True), name="frontend")
@@ -39,8 +40,8 @@ async def root():
         "features": {
             "feature1": "Account Management (Request-Response)",
             "feature2": "Order Tracking (Event-Driven/SSE)",
-            "feature3": "Driver Location (WebSocket)",
-            "feature4": "Restaurant Notifications (RabbitMQ)"
+            "feature3": "Driver Location (SSE)",
+            "feature4": "Restaurant Notifications (SSE)"
         }
     }
 
